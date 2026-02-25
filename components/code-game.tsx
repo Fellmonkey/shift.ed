@@ -46,8 +46,12 @@ export default function CodeGame() {
   }
 
   useEffect(() => {
-    setBlocks(shuffle(CORRECT_ORDER));
-    setMounted(true);
+    // Shuffle on next frame to avoid synchronous setState in effect
+    const id = requestAnimationFrame(() => {
+      setBlocks(shuffle(CORRECT_ORDER));
+      setMounted(true);
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const checkWin = useCallback((b: CodeBlock[]) => {

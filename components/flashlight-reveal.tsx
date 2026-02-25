@@ -6,7 +6,9 @@ import { motion } from "motion/react";
 export default function FlashlightReveal() {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [isTouch, setIsTouch] = useState(false);
+  const [isTouch] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(hover: none)").matches
+  );
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -14,8 +16,7 @@ export default function FlashlightReveal() {
     const content = contentRef.current;
     if (!container || !content) return;
 
-    const touch = window.matchMedia("(hover: none)").matches;
-    setIsTouch(touch);
+    const touch = isTouch;
 
     if (touch) {
       // On mobile: show dimmed text, tap to reveal with growing circle
@@ -87,7 +88,7 @@ export default function FlashlightReveal() {
       container.removeEventListener("mousemove", onMove);
       container.removeEventListener("mouseleave", onLeave);
     };
-  }, []);
+  }, [isTouch]);
 
   return (
     <section className="relative overflow-hidden bg-background py-24 sm:py-32">
